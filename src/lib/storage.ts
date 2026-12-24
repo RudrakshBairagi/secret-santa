@@ -53,7 +53,7 @@ export function createDemoCrewSix(): Participant[] {
 export function createDefaultState(): SecretSantaState {
   return {
     event: {
-      name: 'Tokyo Crew Holiday Swap',
+      name: 'Holiday Crew Gift Swap',
       budget: '25',
       currency: '$',
       exchangeDate: '2026-12-25',

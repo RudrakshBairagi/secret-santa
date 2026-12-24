@@ -89,7 +89,7 @@ export function RevealStage({
 
       <div className={`noir-stage__top-bar ${mode === 'dialog' ? 'noir-stage__top-bar--dialog' : ''}`}>
         <span className="noir-tag">
-          シークレット · {envelope.t || 'ISSUE 25'}
+          SECRET MISSION · {envelope.t || 'ISSUE 25'}
         </span>
         <span className="noir-date-pill">{countdown.badge}</span>
       </div>

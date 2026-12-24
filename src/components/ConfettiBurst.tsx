@@ -17,7 +17,7 @@ interface Piece {
   life: number;
 }
 
-const PALETTE = ['#FFC83B', '#F4A9DF', '#C9F5DC', '#4578CA', '#FFFFFF', '#111111'];
+const PALETTE = ['#F4CA64', '#FFFFFF', '#F7DCE4', '#E6EEF8', '#FFDFA0', '#D9E8DE'];
 
 export function ConfettiBurst({ triggerKey }: ConfettiBurstProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -41,17 +41,17 @@ export function ConfettiBurst({ triggerKey }: ConfettiBurstProps) {
     const originX = width * 0.5;
     const originY = height * 0.42;
 
-    const pieces: Piece[] = Array.from({ length: 58 }, (_, i) => {
-      const angle = (Math.PI * 2 * i) / 58 + (Math.random() - 0.5) * 0.25;
-      const speed = 3.5 + Math.random() * 8.5;
+    const pieces: Piece[] = Array.from({ length: 54 }, (_, i) => {
+      const angle = (Math.PI * 2 * i) / 54 + (Math.random() - 0.5) * 0.25;
+      const speed = 3.2 + Math.random() * 7.8;
       return {
         x: originX,
         y: originY,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 3.6,
-        size: 6 + Math.random() * 6,
+        vy: Math.sin(angle) * speed - 3.4,
+        size: 5 + Math.random() * 5.5,
         rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.22,
+        vrot: (Math.random() - 0.5) * 0.18,
         color: PALETTE[i % PALETTE.length],
         shape: i % 3 === 0 ? 'star' : 'ribbon',
         life: 1,
@@ -65,10 +65,10 @@ export function ConfettiBurst({ triggerKey }: ConfettiBurstProps) {
       for (const p of pieces) {
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.22;
+        p.vy += 0.2;
         p.vx *= 0.985;
         p.rot += p.vrot;
-        p.life -= 0.014;
+        p.life -= 0.015;
         if (p.life <= 0) continue;
         alive++;
 
@@ -77,8 +77,6 @@ export function ConfettiBurst({ triggerKey }: ConfettiBurstProps) {
         ctx.rotate(p.rot);
         ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
         ctx.fillStyle = p.color;
-        ctx.strokeStyle = '#111111';
-        ctx.lineWidth = 1.5;
 
         if (p.shape === 'star') {
           ctx.beginPath();
@@ -93,10 +91,10 @@ export function ConfettiBurst({ triggerKey }: ConfettiBurstProps) {
           }
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
         } else {
-          ctx.fillRect(-p.size * 0.7, -p.size * 0.3, p.size * 1.4, p.size * 0.6);
-          ctx.strokeRect(-p.size * 0.7, -p.size * 0.3, p.size * 1.4, p.size * 0.6);
+          ctx.beginPath();
+          ctx.roundRect(-p.size * 0.72, -p.size * 0.26, p.size * 1.44, p.size * 0.52, 2);
+          ctx.fill();
         }
         ctx.restore();
       }

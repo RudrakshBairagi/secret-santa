@@ -76,7 +76,7 @@ export function ExclusionsDialog({
     >
       <div className="pop-dialog__header">
         <div>
-          <span className="eyebrow-tag">PAIRING GUARD · 禁止ルール</span>
+          <span className="eyebrow-tag">PAIRING GUARD</span>
           <h2 id="exclusions-title" className="pop-dialog__title">
             No-Match Rules
           </h2>

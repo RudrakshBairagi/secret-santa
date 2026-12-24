@@ -537,21 +537,21 @@ export default function App() {
             <div className="hero-poster__copy">
               <div className="hero-kicker-row">
                 <span className="hero-badge-pill">
-                  <Sparkles size={13} strokeWidth={2.5} aria-hidden="true" />
+                  <Sparkles size={13} strokeWidth={2.2} aria-hidden="true" />
                   {countdown.label}
                 </span>
-                <span className="hero-jp-mini" lang="ja">メリークリスマス</span>
+                <span className="hero-season-note">December 25 · Issue 25</span>
               </div>
 
               <h1 id="hero-title" className="magazine-title">
-                <span className="magazine-title__top">SECRET</span>
-                <span className="magazine-title__bottom">SANTA</span>
+                <span className="magazine-title__top">Secret</span>
+                <span className="magazine-title__bottom">Santa</span>
               </h1>
 
               <p className="hero-lyric-note">
                 Draw fair holiday pairings right in your browser.
                 Add wishlists, block partner matches, lock links with a PIN,
-                and unwrap your giftee on a bold pop-noir reveal card.
+                and unwrap your giftee on a festive reveal card.
                 No sign-ups, no servers, zero spoilers.
               </p>
 
@@ -575,7 +575,7 @@ export default function App() {
             </div>
           </div>
 
-          {/* Right Signature Cobalt Blue Vertical Band (Ref 1 motif) */}
+          {/* Right Signature Cobalt Blue Vertical Band */}
           <aside className="hero-poster__cobalt-band" aria-label="Holiday issue badge">
             <div className="cobalt-starburst" aria-hidden="true">
               <span className="cobalt-starburst__top">ISSUE</span>
@@ -584,10 +584,10 @@ export default function App() {
             <p className="cobalt-vertical-meta" aria-hidden="true">
               HOLIDAY EXCHANGE · DEC 25 · 2026
             </p>
-            <p className="cobalt-katakana" lang="ja" aria-hidden="true">
-              シークレット
+            <p className="cobalt-vertical-title" aria-hidden="true">
+              SECRET
               <br />
-              サンタ
+              SANTA
             </p>
           </aside>
         </section>
@@ -609,7 +609,7 @@ export default function App() {
           <div className="section-header-row">
             <div>
               <span className="eyebrow-tag eyebrow-tag--cobalt">
-                ORGANIZER DESK · 企画デスク
+                ORGANIZER DESK
               </span>
               <h2 id="desk-heading" className="section-title">
                 Build Your Holiday Draw
@@ -648,7 +648,7 @@ export default function App() {
                       name="eventName"
                       type="text"
                       maxLength={60}
-                      placeholder="Tokyo Crew Holiday Swap"
+                      placeholder="Holiday Crew Gift Swap"
                       value={state.event.name}
                       onChange={(e) => handleEventChange('name', e.target.value)}
                     />
@@ -924,7 +924,7 @@ export default function App() {
               <div className="envelopes-header">
                 <div>
                   <span className="eyebrow-tag eyebrow-tag--crimson">
-                    DRAW #{state.draw.seedTag} · 封印完了
+                    DRAW #{state.draw.seedTag} · SEALED
                   </span>
                   <h3 id="envelopes-heading" className="section-title">
                     Sealed Secret Envelopes
@@ -1054,22 +1054,22 @@ export default function App() {
           ) : null}
         </section>
 
-        {/* ================= MIDNIGHT TOKYO CHRISTMAS BANNER (Ref 2 inspired) ================= */}
+        {/* ================= MIDNIGHT CHRISTMAS BANNER ================= */}
         <section className="tokyo-banner" aria-labelledby="tokyo-heading">
           <img
             src={tokyoNightImg}
-            alt="Retro 1990s Japanese magazine illustration of a glowing Christmas tree in front of a Tokyo night skyline"
+            alt="Illustrated Christmas tree glowing with warm lights and ribbons against a starry winter night skyline"
             className="tokyo-banner__img"
           />
           <div className="tokyo-banner__scrim" aria-hidden="true" />
           <div className="tokyo-banner__content">
             <span className="tokyo-badge">
-              クリスマス特集 · {countdown.badge}
+              HOLIDAY EDITION · {countdown.badge}
             </span>
             <h2 id="tokyo-heading" className="tokyo-title">
-              HOLIDAY
+              Holiday
               <br />
-              NO. 25
+              No. 25
             </h2>
             <p className="tokyo-copy">
               {countdown.formattedDate} · Budget {formattedBudget}.
@@ -1088,7 +1088,7 @@ export default function App() {
         <section id="how-it-works" className="guide-section" aria-labelledby="guide-heading">
           <div className="section-header-row">
             <div>
-              <span className="eyebrow-tag">QUICK GUIDE · 使い方</span>
+              <span className="eyebrow-tag">QUICK GUIDE</span>
               <h2 id="guide-heading" className="section-title">
                 Three Steps to Swap
               </h2>
@@ -1160,14 +1160,14 @@ export default function App() {
       <footer className="site-footer">
         <div className="site-footer__inner">
           <div>
-            <p className="footer-brand">SECRET SANTA · シークレット・サンタ</p>
+            <p className="footer-brand">Secret Santa · Holiday Edition</p>
             <p className="footer-note">
               All participants and assignments stay 100% in your browser &amp; URL hash fragments.
               Zero accounts, zero trackers, merry Christmas!
             </p>
           </div>
           <div className="footer-stamp" aria-hidden="true">
-            <span>🎄 DEC 25</span>
+            <span>DEC 25</span>
             <span>2026 EDITION</span>
           </div>
         </div>
