@@ -23,8 +23,9 @@ import {
   X,
   AlertTriangle,
 } from 'lucide-react';
-import heroSantaImg from './assets/hero-santa-echo.jpg';
-import tokyoNightImg from './assets/tokyo-christmas-night.jpg';
+import bandanaCrimsonImg from './assets/bandana-crimson.jpg';
+import bandanaIndigoImg from './assets/bandana-indigo.jpg';
+import desiGiftsImg from './assets/desi-gifts-hero.jpg';
 import type {
   Assignment,
   CurrencyCode,
@@ -59,24 +60,21 @@ import { CopyButton } from './components/CopyButton';
 import { ExclusionsDialog } from './components/ExclusionsDialog';
 import { RevealStage } from './components/RevealStage';
 
-const CURRENCIES: CurrencyCode[] = ['$', '€', '£', '¥', '₹'];
+const CURRENCIES: CurrencyCode[] = ['₹', '$', '€', '£', '¥'];
 
 export default function App() {
   const [state, setState] = useState<SecretSantaState>(() => loadState());
   const [snowPaused, setSnowPaused] = useState(false);
 
-  // Hash-based standalone reveal route (#r=...)
   const [hashToken, setHashToken] = useState<string | null>(() =>
     readRevealTokenFromHash()
   );
 
-  // Add participant form state
   const [newName, setNewName] = useState('');
   const [newWishlist, setNewWishlist] = useState('');
   const [nameError, setNameError] = useState('');
   const newNameInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Draw feedback & status
   const [drawError, setDrawError] = useState('');
   const [drawNotice, setDrawNotice] = useState('');
   const [isShuffling, setIsShuffling] = useState(false);
@@ -84,7 +82,6 @@ export default function App() {
   const [revealedPins, setRevealedPins] = useState<Record<string, boolean>>({});
   const [showPrintSlips, setShowPrintSlips] = useState(false);
 
-  // Native dialogs
   const exclusionsDialogRef = useRef<HTMLDialogElement | null>(null);
   const revealDialogRef = useRef<HTMLDialogElement | null>(null);
   const redrawDialogRef = useRef<HTMLDialogElement | null>(null);
@@ -93,19 +90,16 @@ export default function App() {
     envelope: ShareEnvelope;
   } | null>(null);
 
-  // Persist to localStorage
   useEffect(() => {
     saveState(state);
   }, [state]);
 
-  // Listen to hash changes so clicking a shared link opens Reveal Mode immediately
   useEffect(() => {
     const onHash = () => setHashToken(readRevealTokenFromHash());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  // Attach dialog fallbacks (light-dismiss + smooth exit)
   useEffect(() => {
     const cleanups: Array<() => void> = [];
     if (revealDialogRef.current) cleanups.push(attachDialogFallbacks(revealDialogRef.current));
@@ -133,7 +127,6 @@ export default function App() {
     [state.participants]
   );
 
-  // Helper to build encrypted or plain tokens for every assignment
   const buildTokensForDraw = useCallback(
     async (
       assignments: Assignment[],
@@ -197,7 +190,6 @@ export default function App() {
     []
   );
 
-  // Re-encode tokens when event details or PIN toggle changes after a draw exists
   const refreshTokensIfDrawn = useCallback(
     async (nextState: SecretSantaState) => {
       if (!nextState.draw) return nextState;
@@ -371,7 +363,6 @@ export default function App() {
       `Assigned ${assignments.length} Secret Santas (${seedTag})! Every link is sealed and spoiler-free.`
     );
 
-    // Smooth scroll to the sealed envelopes section
     requestAnimationFrame(() => {
       document.getElementById('sealed-envelopes')?.scrollIntoView({
         behavior: prefersReduced ? 'auto' : 'smooth',
@@ -393,7 +384,6 @@ export default function App() {
     const receiver = participantById.get(pair.receiverId);
     if (!giver || !receiver) return;
 
-    // For pass-the-device mode, always show the sealed card directly without requiring PIN lookup
     const envelope: ShareEnvelope = {
       v: 1,
       m: 'plain',
@@ -420,7 +410,7 @@ export default function App() {
       state.event.pinProtect && giver?.pin
         ? `\nSecret PIN: ${giver.pin}`
         : '';
-    return `Ho ho ho ${giver?.name ?? 'friend'}! You're invited to ${state.event.name || 'Secret Santa'} (${countdown.formattedDate} · Budget ${formattedBudget}).\nUnwrap your secret match here (don't peek with anyone around!): ${url}${pinLine}`;
+    return `Merry Christmas ${giver?.name ?? 'friend'}! You're invited to ${state.event.name || 'Secret Santa'} (${countdown.formattedDate} · Budget ${formattedBudget}).\nUnwrap your secret match here (no peeking with anyone around!): ${url}${pinLine}`;
   };
 
   const handlePrintSlips = () => {
@@ -439,21 +429,27 @@ export default function App() {
     setHashToken(null);
   };
 
-  // Dedicated full-bleed Pop-Noir Reveal View when opened via a shared #r=... link
   if (hashToken) {
     if (!hashEnvelope) {
       return (
-        <div className="app-shell">
+        <div className="app-shell app-shell--indigo">
           <SnowOverlay paused={snowPaused} />
-          <main className="noir-invalid-shell">
-            <div className="noir-envelope-card">
-              <span className="eyebrow-tag">LINK ERROR</span>
-              <h1 className="noir-heading">Oops — Torn Envelope!</h1>
-              <p className="noir-copy">
+          <main className="reveal-invalid-shell">
+            <img
+              src={bandanaIndigoImg}
+              alt=""
+              aria-hidden="true"
+              className="reveal-stage__bg"
+            />
+            <div className="reveal-stage__veil" aria-hidden="true" />
+            <div className="reveal-card reveal-invalid-card">
+              <span className="eyebrow-tag eyebrow-tag--crimson">LINK ERROR</span>
+              <h1 className="reveal-heading">Oops — Torn Envelope!</h1>
+              <p className="reveal-copy">
                 This Secret Santa reveal link looks incomplete or corrupted. Ask your organizer to
                 copy the full link again.
               </p>
-              <button type="button" className="btn btn--marigold btn--lg" onClick={exitHashReveal}>
+              <button type="button" className="btn btn--crimson btn--lg" onClick={exitHashReveal}>
                 Go to Exchange Desk
               </button>
             </div>
@@ -463,7 +459,7 @@ export default function App() {
     }
 
     return (
-      <div className="app-shell app-shell--noir">
+      <div className="app-shell app-shell--indigo">
         <SnowOverlay paused={snowPaused} />
         <main>
           <RevealStage
@@ -485,13 +481,13 @@ export default function App() {
         Skip to Secret Santa organizer desk
       </a>
 
-      {/* Top Compact Masthead Nav */}
+      {/* Frosted Snow-Cream Sticky Header */}
       <header className="site-header">
         <div className="site-header__inner">
           <a href="#top" className="brand-stamp" aria-label="Secret Santa Issue No. 25 Home">
             <span className="brand-stamp__star" aria-hidden="true">✦</span>
             <span className="brand-stamp__text">SECRET SANTA</span>
-            <span className="brand-stamp__issue">NO.25</span>
+            <span className="brand-stamp__issue">NO. 25</span>
           </a>
 
           <nav aria-label="Primary" className="site-nav">
@@ -507,12 +503,12 @@ export default function App() {
           >
             {snowPaused ? (
               <>
-                <Play size={14} strokeWidth={2.5} aria-hidden="true" />
+                <Play size={14} strokeWidth={2.4} aria-hidden="true" />
                 <span>Play Snow</span>
               </>
             ) : (
               <>
-                <Pause size={14} strokeWidth={2.5} aria-hidden="true" />
+                <Pause size={14} strokeWidth={2.4} aria-hidden="true" />
                 <span>Pause Snow</span>
               </>
             )}
@@ -521,111 +517,107 @@ export default function App() {
       </header>
 
       <main id="top">
-        {/* ================= HERO POSTER (Ref 1 + Ref 2 Fusion) ================= */}
-        <section className="hero-poster" aria-labelledby="hero-title">
-          {/* Left Vertical Stacked Letter Column (Ref 1 motif) */}
-          <div className="hero-poster__left-rail" aria-hidden="true">
-            {'SANTA'.split('').map((ch, idx) => (
-              <span key={idx} className="stacked-glyph">
-                {ch}
+        {/* ================= FULL-BLEED CRIMSON PAISLEY BANDANA HERO ================= */}
+        <section className="bandana-hero" aria-labelledby="hero-title">
+          <img
+            src={bandanaCrimsonImg}
+            alt="Christmas crimson-red Indian block-print paisley and mandala tapestry border with snowflakes and marigold flowers"
+            className="bandana-hero__bg"
+          />
+          <div className="bandana-hero__vignette" aria-hidden="true" />
+
+          <div className="bandana-hero__inner">
+            <div className="hero-kicker-row">
+              <span className="hero-pill">
+                <Sparkles size={13} strokeWidth={2.2} aria-hidden="true" />
+                {countdown.label}
               </span>
-            ))}
-          </div>
-
-          {/* Center Paper Poster Stage */}
-          <div className="hero-poster__stage">
-            <div className="hero-poster__copy">
-              <div className="hero-kicker-row">
-                <span className="hero-badge-pill">
-                  <Sparkles size={13} strokeWidth={2.2} aria-hidden="true" />
-                  {countdown.label}
-                </span>
-                <span className="hero-season-note">December 25 · Issue 25</span>
-              </div>
-
-              <h1 id="hero-title" className="magazine-title">
-                <span className="magazine-title__top">Secret</span>
-                <span className="magazine-title__bottom">Santa</span>
-              </h1>
-
-              <p className="hero-lyric-note">
-                Draw fair holiday pairings right in your browser.
-                Add wishlists, block partner matches, lock links with a PIN,
-                and unwrap your giftee on a festive reveal card.
-                No sign-ups, no servers, zero spoilers.
-              </p>
-
-              <div className="hero-cta-row">
-                <a href="#exchange-desk" className="btn btn--crimson btn--xl">
-                  <Gift size={20} strokeWidth={2.5} aria-hidden="true" />
-                  Start Gift Draw
-                </a>
-                <a href="#how-it-works" className="btn btn--paper btn--xl">
-                  How It Works
-                </a>
-              </div>
+              <span className="hero-hindi-kicker" lang="hi">
+                शुभ क्रिसमस
+              </span>
             </div>
 
-            <div className="hero-poster__art-wrap">
-              <img
-                src={heroSantaImg}
-                alt="Retro 1980s Japanese city-pop manga illustration of a smiling Santa wearing a candy-cane striped sweater and holding a gold-ribbon Christmas gift, backed by bubblegum-pink and mint echo silhouettes"
-                className="hero-poster__art"
-              />
+            <h1 id="hero-title" className="blurb-title" data-text="SECRET SANTA">
+              <span className="blurb-line" data-text="SECRET">SECRET</span>
+              <span className="blurb-line blurb-line--snow" data-text="SANTA">SANTA</span>
+            </h1>
+
+            <p className="hero-deva-sub" lang="hi" aria-hidden="true">
+              सीक्रेट सांता
+            </p>
+
+            <p className="bandana-hero__lead">
+              A festive Indian-Christmas gift exchange woven right in your browser.
+              Add wishlists, block partner pairs, seal links with a PIN, and unwrap
+              your match on an indigo paisley reveal card.
+            </p>
+
+            <div className="hero-cta-row">
+              <a href="#exchange-desk" className="btn btn--snow btn--xl">
+                <Gift size={20} strokeWidth={2.4} aria-hidden="true" />
+                Start Gift Draw
+              </a>
+              <a href="#how-it-works" className="btn btn--frosted btn--xl">
+                How It Works
+              </a>
             </div>
           </div>
-
-          {/* Right Signature Cobalt Blue Vertical Band */}
-          <aside className="hero-poster__cobalt-band" aria-label="Holiday issue badge">
-            <div className="cobalt-starburst" aria-hidden="true">
-              <span className="cobalt-starburst__top">ISSUE</span>
-              <span className="cobalt-starburst__num">25</span>
-            </div>
-            <p className="cobalt-vertical-meta" aria-hidden="true">
-              HOLIDAY EXCHANGE · DEC 25 · 2026
-            </p>
-            <p className="cobalt-vertical-title" aria-hidden="true">
-              SECRET
-              <br />
-              SANTA
-            </p>
-          </aside>
         </section>
 
-        {/* Bold Marquee Divider Strip */}
-        <div className="ticker-strip" aria-hidden="true">
-          <div className="ticker-strip__track">
-            <span>✦ MERRY CHRISTMAS</span>
-            <span>✦ FAIR RANDOM SHUFFLE</span>
-            <span>✦ NO-MATCH RULES</span>
-            <span>✦ ENCRYPTED REVEAL LINKS</span>
-            <span>✦ ZERO SERVERS</span>
-            <span>✦ DEC 25 · 2026</span>
+        {/* ================= WELCOME CRAFT STRIP (Desi Gifts & Diya Centerpiece) ================= */}
+        <section className="welcome-band" aria-label="About this holiday exchange">
+          <div className="welcome-band__inner">
+            <div className="welcome-band__art-wrap">
+              <img
+                src={desiGiftsImg}
+                alt="Stacked indigo paisley, crimson block-print, and star-patterned Christmas presents surrounded by pine sprigs, marigold flowers, candy canes, and a glowing diya"
+                className="welcome-band__art"
+              />
+            </div>
+
+            <div className="welcome-band__copy">
+              <span className="eyebrow-tag eyebrow-tag--sky">
+                DESI CHRISTMAS EDITION · DEC 25
+              </span>
+              <h2 className="blurb-section-title">
+                WARM LIGHTS, FAIR DRAWS &amp; ZERO SPOILERS
+              </h2>
+              <p className="welcome-band__desc">
+                Marigold warmth meets crisp winter snowfall. Assign fair Secret Santa
+                pairings for your family, flatmates, or office crew in seconds — with
+                nothing stored on any server and optional AES-PIN sealed links.
+              </p>
+              <div className="welcome-highlights">
+                <span className="highlight-pill highlight-pill--crimson">Fair Derangement Solver</span>
+                <span className="highlight-pill highlight-pill--indigo">Indigo Reveal Cards</span>
+                <span className="highlight-pill highlight-pill--sky">Printable Fold Slips</span>
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
 
         {/* ================= EXCHANGE DESK (Organizer Studio) ================= */}
         <section id="exchange-desk" className="desk-section" aria-labelledby="desk-heading">
           <div className="section-header-row">
             <div>
-              <span className="eyebrow-tag eyebrow-tag--cobalt">
+              <span className="eyebrow-tag eyebrow-tag--crimson">
                 ORGANIZER DESK
               </span>
-              <h2 id="desk-heading" className="section-title">
-                Build Your Holiday Draw
+              <h2 id="desk-heading" className="blurb-section-title">
+                BUILD YOUR HOLIDAY DRAW
               </h2>
             </div>
             <div className="stat-chips" aria-label="Current draw summary">
               <span className="stat-chip">
-                <Users size={15} strokeWidth={2.5} aria-hidden="true" />
+                <Users size={15} strokeWidth={2.2} aria-hidden="true" />
                 {state.participants.length} Elves
               </span>
-              <span className="stat-chip stat-chip--pink">
-                <Ban size={15} strokeWidth={2.5} aria-hidden="true" />
+              <span className="stat-chip stat-chip--indigo">
+                <Ban size={15} strokeWidth={2.2} aria-hidden="true" />
                 {state.exclusions.length} Rules
               </span>
-              <span className="stat-chip stat-chip--mint">
-                <Coins size={15} strokeWidth={2.5} aria-hidden="true" />
+              <span className="stat-chip stat-chip--marigold">
+                <Coins size={15} strokeWidth={2.2} aria-hidden="true" />
                 {formattedBudget}
               </span>
             </div>
@@ -634,10 +626,10 @@ export default function App() {
           <div className="desk-grid">
             {/* LEFT COLUMN: Event Details + Draw Trigger */}
             <div className="desk-col">
-              <article className="poster-card">
-                <header className="poster-card__head">
+              <article className="stationery-card">
+                <header className="stationery-card__head">
                   <span className="step-num">01</span>
-                  <h3 className="poster-card__title">Exchange Details</h3>
+                  <h3 className="stationery-card__title">EXCHANGE DETAILS</h3>
                 </header>
 
                 <div className="field-stack">
@@ -648,7 +640,7 @@ export default function App() {
                       name="eventName"
                       type="text"
                       maxLength={60}
-                      placeholder="Holiday Crew Gift Swap"
+                      placeholder="Holiday Crew Secret Santa"
                       value={state.event.name}
                       onChange={(e) => handleEventChange('name', e.target.value)}
                     />
@@ -678,7 +670,7 @@ export default function App() {
                           type="text"
                           inputMode="decimal"
                           maxLength={12}
-                          placeholder="25"
+                          placeholder="500"
                           value={state.event.budget}
                           onChange={(e) => handleEventChange('budget', e.target.value)}
                         />
@@ -699,7 +691,7 @@ export default function App() {
 
                   <div className="field">
                     <label htmlFor="event-note">
-                      <MessageSquareHeart size={14} strokeWidth={2.5} aria-hidden="true" /> Host
+                      <MessageSquareHeart size={14} strokeWidth={2.2} aria-hidden="true" /> Host
                       Message (shown on every reveal card)
                     </label>
                     <textarea
@@ -707,7 +699,7 @@ export default function App() {
                       name="organizerNote"
                       rows={2}
                       maxLength={220}
-                      placeholder="Wrap it bright, keep it secret, bring hot cocoa!"
+                      placeholder="Wrap it bright, keep it secret, and bring plum cake & cheer!"
                       value={state.event.organizerNote}
                       onChange={(e) => handleEventChange('organizerNote', e.target.value)}
                     />
@@ -722,7 +714,7 @@ export default function App() {
                     />
                     <span>
                       <strong>
-                        <Lock size={14} strokeWidth={2.5} aria-hidden="true" /> Lock shared links
+                        <Lock size={14} strokeWidth={2.2} aria-hidden="true" /> Lock shared links
                         with a 4-digit AES PIN
                       </strong>
                       <small>
@@ -733,16 +725,15 @@ export default function App() {
                 </div>
               </article>
 
-              {/* Big Action Card */}
-              <article className="poster-card poster-card--marigold">
-                <header className="poster-card__head">
+              <article className="stationery-card stationery-card--marigold">
+                <header className="stationery-card__head">
                   <span className="step-num step-num--crimson">03</span>
-                  <h3 className="poster-card__title">Assign Secret Santas</h3>
+                  <h3 className="stationery-card__title">ASSIGN SECRET SANTAS</h3>
                 </header>
 
                 <p className="action-card__desc">
-                  Runs a cryptographically shuffled derangement right here in your browser.
-                  Matches stay hidden on the board so even the organizer can play!
+                  Runs a cryptographically shuffled draw right here in your browser.
+                  Matches stay sealed on the board so even the organizer can join in!
                 </p>
 
                 <div className="action-card__buttons">
@@ -752,7 +743,7 @@ export default function App() {
                     onClick={handleDrawButtonClick}
                     disabled={isShuffling}
                   >
-                    <Shuffle size={20} strokeWidth={2.5} aria-hidden="true" />
+                    <Shuffle size={20} strokeWidth={2.2} aria-hidden="true" />
                     {isShuffling
                       ? 'Shuffling Sleigh List…'
                       : state.draw && !rosterDirtyAfterDraw
@@ -762,24 +753,24 @@ export default function App() {
 
                   <button
                     type="button"
-                    className="btn btn--paper btn--full"
+                    className="btn btn--snow-solid btn--full"
                     onClick={() => exclusionsDialogRef.current?.showModal()}
                   >
-                    <Ban size={16} strokeWidth={2.5} aria-hidden="true" />
+                    <Ban size={16} strokeWidth={2.2} aria-hidden="true" />
                     Manage No-Match Rules ({state.exclusions.length})
                   </button>
                 </div>
 
                 {drawError ? (
                   <div className="status-banner status-banner--error" role="alert">
-                    <AlertTriangle size={18} strokeWidth={2.5} aria-hidden="true" />
+                    <AlertTriangle size={18} strokeWidth={2.2} aria-hidden="true" />
                     <span>{drawError}</span>
                   </div>
                 ) : null}
 
                 {drawNotice ? (
                   <div className="status-banner status-banner--ok" role="status" aria-live="polite">
-                    <ShieldCheck size={18} strokeWidth={2.5} aria-hidden="true" />
+                    <ShieldCheck size={18} strokeWidth={2.2} aria-hidden="true" />
                     <span>{drawNotice}</span>
                   </div>
                 ) : null}
@@ -788,16 +779,16 @@ export default function App() {
 
             {/* RIGHT COLUMN: Elf Roster */}
             <div className="desk-col">
-              <article className="poster-card poster-card--fill">
-                <header className="poster-card__head poster-card__head--between">
+              <article className="stationery-card">
+                <header className="stationery-card__head stationery-card__head--between">
                   <div className="head-inline">
-                    <span className="step-num step-num--cobalt">02</span>
-                    <h3 className="poster-card__title">Elf Roster</h3>
+                    <span className="step-num step-num--indigo">02</span>
+                    <h3 className="stationery-card__title">ELF ROSTER</h3>
                   </div>
                   <div className="roster-tools">
                     <button
                       type="button"
-                      className="btn btn--mini btn--paper"
+                      className="btn btn--mini btn--snow-solid"
                       onClick={handleLoadDemoSix}
                     >
                       Demo Crew (6)
@@ -813,7 +804,6 @@ export default function App() {
                   </div>
                 </header>
 
-                {/* Add Participant Form */}
                 <form
                   onSubmit={handleAddParticipant}
                   className="add-elf-form"
@@ -834,7 +824,7 @@ export default function App() {
                       type="text"
                       maxLength={40}
                       required
-                      placeholder="e.g. Sora"
+                      placeholder="e.g. Aarav"
                       value={newName}
                       onChange={(e) => {
                         setNewName(e.target.value);
@@ -858,19 +848,18 @@ export default function App() {
                       name="wishlist"
                       type="text"
                       maxLength={140}
-                      placeholder="Matcha, records, cozy scarf, surprises…"
+                      placeholder="Chai tin, scented candle, warm scarf, surprises…"
                       value={newWishlist}
                       onChange={(e) => setNewWishlist(e.target.value)}
                     />
                   </div>
 
-                  <button type="submit" className="btn btn--ink">
-                    <Plus size={18} strokeWidth={3} aria-hidden="true" />
+                  <button type="submit" className="btn btn--indigo">
+                    <Plus size={18} strokeWidth={2.6} aria-hidden="true" />
                     Add to Draw
                   </button>
                 </form>
 
-                {/* Participant List */}
                 {state.participants.length === 0 ? (
                   <div className="empty-roster">
                     <UserPlus size={28} strokeWidth={2} aria-hidden="true" />
@@ -904,7 +893,7 @@ export default function App() {
                           aria-label={`Remove ${p.name}`}
                           onClick={() => handleRemoveParticipant(p.id)}
                         >
-                          <Trash2 size={16} strokeWidth={2.5} aria-hidden="true" />
+                          <Trash2 size={16} strokeWidth={2.2} aria-hidden="true" />
                         </button>
                       </li>
                     ))}
@@ -914,7 +903,7 @@ export default function App() {
             </div>
           </div>
 
-          {/* ================= SEALED ENVELOPES (Spoiler-Free Results) ================= */}
+          {/* ================= SEALED ENVELOPES ================= */}
           {state.draw ? (
             <section
               id="sealed-envelopes"
@@ -923,25 +912,25 @@ export default function App() {
             >
               <div className="envelopes-header">
                 <div>
-                  <span className="eyebrow-tag eyebrow-tag--crimson">
+                  <span className="eyebrow-tag eyebrow-tag--indigo">
                     DRAW #{state.draw.seedTag} · SEALED
                   </span>
-                  <h3 id="envelopes-heading" className="section-title">
-                    Sealed Secret Envelopes
+                  <h3 id="envelopes-heading" className="blurb-section-title">
+                    SEALED SECRET ENVELOPES
                   </h3>
                   <p className="envelopes-sub">
-                    Matches are hidden to prevent spoilers. Copy each person&apos;s private link,
-                    or pass the device for an in-person pop-noir unwrap!
+                    Matches stay hidden to prevent spoilers. Copy each person&apos;s private link,
+                    or pass the device for a festive indigo-paisley unwrap!
                   </p>
                 </div>
 
                 <div className="envelopes-actions">
                   <button
                     type="button"
-                    className="btn btn--paper"
+                    className="btn btn--snow-solid"
                     onClick={handlePrintSlips}
                   >
-                    <Printer size={17} strokeWidth={2.5} aria-hidden="true" />
+                    <Printer size={17} strokeWidth={2.2} aria-hidden="true" />
                     Print Gift Slips
                   </button>
                 </div>
@@ -949,7 +938,7 @@ export default function App() {
 
               {rosterDirtyAfterDraw ? (
                 <div className="status-banner status-banner--warn" role="alert">
-                  <AlertTriangle size={18} strokeWidth={2.5} aria-hidden="true" />
+                  <AlertTriangle size={18} strokeWidth={2.2} aria-hidden="true" />
                   <span>
                     You changed the participant list or no-match rules after drawing. Click{' '}
                     <strong>Assign Secret Santas!</strong> above to generate updated envelopes.
@@ -969,13 +958,12 @@ export default function App() {
 
                   return (
                     <li key={pair.giverId} className="envelope-card">
-                      {/* Echo accent ribbon */}
                       <div className="envelope-card__top">
                         <span className="envelope-num">
                           NO.{String(idx + 1).padStart(2, '0')}
                         </span>
                         <span className="envelope-seal-badge">
-                          <Lock size={12} strokeWidth={2.8} aria-hidden="true" />
+                          <Lock size={12} strokeWidth={2.4} aria-hidden="true" />
                           SEALED
                         </span>
                       </div>
@@ -985,7 +973,7 @@ export default function App() {
                       {state.event.pinProtect && giver.pin ? (
                         <div className="envelope-pin-row">
                           <span className="envelope-pin-label">
-                            <KeyRound size={13} strokeWidth={2.5} aria-hidden="true" /> PIN:
+                            <KeyRound size={13} strokeWidth={2.2} aria-hidden="true" /> PIN:
                           </span>
                           <code className="envelope-pin-code">
                             {pinShown ? giver.pin : '••••'}
@@ -1007,7 +995,6 @@ export default function App() {
                         </div>
                       ) : null}
 
-                      {/* Copy data holders marked aria-hidden so screen readers don't announce raw URLs or PINs */}
                       <span
                         id={linkTargetId}
                         className="visually-hidden"
@@ -1027,7 +1014,7 @@ export default function App() {
                           className="btn btn--crimson btn--full"
                           onClick={() => openInPersonReveal(pair)}
                         >
-                          <Gift size={16} strokeWidth={2.5} aria-hidden="true" />
+                          <Gift size={16} strokeWidth={2.2} aria-hidden="true" />
                           Reveal Here
                         </button>
 
@@ -1054,70 +1041,70 @@ export default function App() {
           ) : null}
         </section>
 
-        {/* ================= MIDNIGHT CHRISTMAS BANNER ================= */}
-        <section className="tokyo-banner" aria-labelledby="tokyo-heading">
+        {/* ================= INDIGO PAISLEY BANDANA BANNER ================= */}
+        <section className="indigo-banner" aria-labelledby="holiday-banner-heading">
           <img
-            src={tokyoNightImg}
-            alt="Illustrated Christmas tree glowing with warm lights and ribbons against a starry winter night skyline"
-            className="tokyo-banner__img"
+            src={bandanaIndigoImg}
+            alt="Indigo Indian block-print bandana tapestry pattern with paisley mandala and snowflakes"
+            className="indigo-banner__img"
           />
-          <div className="tokyo-banner__scrim" aria-hidden="true" />
-          <div className="tokyo-banner__content">
-            <span className="tokyo-badge">
-              HOLIDAY EDITION · {countdown.badge}
+          <div className="indigo-banner__scrim" aria-hidden="true" />
+          <div className="indigo-banner__content">
+            <span className="indigo-badge">
+              FESTIVE EDITION · {countdown.badge}
             </span>
-            <h2 id="tokyo-heading" className="tokyo-title">
-              Holiday
+            <h2 id="holiday-banner-heading" className="indigo-title">
+              HOLIDAY
               <br />
-              No. 25
+              NO. 25
             </h2>
-            <p className="tokyo-copy">
+            <p className="indigo-copy">
               {countdown.formattedDate} · Budget {formattedBudget}.
-              Wrap something thoughtful, keep your draw hush-hush,
-              and make Christmas morning unforgettable.
+              Wrap something thoughtful, keep your match hush-hush,
+              and light up Christmas morning.
             </p>
-            <div className="tokyo-stickers" aria-hidden="true">
-              <span className="sticker sticker--pink">100% PRIVATE</span>
-              <span className="sticker sticker--gold">DEC 25</span>
-              <span className="sticker sticker--mint">ZERO LOGIN</span>
+            <div className="indigo-chips" aria-hidden="true">
+              <span className="glass-chip">100% PRIVATE</span>
+              <span className="glass-chip">DEC 25</span>
+              <span className="glass-chip">ZERO LOGIN</span>
             </div>
           </div>
         </section>
 
-        {/* ================= HOW IT WORKS (3-Panel Comic Strip) ================= */}
+        {/* ================= HOW IT WORKS ================= */}
         <section id="how-it-works" className="guide-section" aria-labelledby="guide-heading">
           <div className="section-header-row">
             <div>
-              <span className="eyebrow-tag">QUICK GUIDE</span>
-              <h2 id="guide-heading" className="section-title">
-                Three Steps to Swap
+              <span className="eyebrow-tag eyebrow-tag--orange">QUICK GUIDE</span>
+              <h2 id="guide-heading" className="blurb-section-title">
+                THREE STEPS TO SWAP
               </h2>
             </div>
           </div>
 
-          <ol className="comic-grid">
-            <li className="comic-panel comic-panel--mint">
-              <span className="comic-num">01</span>
-              <h3>Add Your Crew</h3>
+          <ol className="guide-grid">
+            <li className="guide-card guide-card--crimson">
+              <span className="guide-num">01</span>
+              <h3>ADD YOUR CREW</h3>
               <p>
                 Drop in at least 3 friends with optional gift hints. Add No-Match rules so couples
                 or last year&apos;s pairs don&apos;t repeat.
               </p>
             </li>
-            <li className="comic-panel comic-panel--pink">
-              <span className="comic-num">02</span>
-              <h3>Shuffle &amp; Seal</h3>
+            <li className="guide-card guide-card--indigo">
+              <span className="guide-num">02</span>
+              <h3>SHUFFLE &amp; SEAL</h3>
               <p>
                 Our solver guarantees a fair derangement right on your device. Enable AES PIN lock
                 for extra cryptographic privacy.
               </p>
             </li>
-            <li className="comic-panel comic-panel--gold">
-              <span className="comic-num">03</span>
-              <h3>Share or Unwrap</h3>
+            <li className="guide-card guide-card--marigold">
+              <span className="guide-num">03</span>
+              <h3>SHARE OR UNWRAP</h3>
               <p>
                 Copy private reveal links into group chat, print fold-over party slips, or pass the
-                phone for a pop-noir unwrap moment!
+                phone for a festive indigo-paisley unwrap!
               </p>
             </li>
           </ol>
@@ -1156,14 +1143,23 @@ export default function App() {
         </section>
       ) : null}
 
-      {/* Footer Colophon */}
+      {/* Crimson Bandana Footer */}
       <footer className="site-footer">
+        <img
+          src={bandanaCrimsonImg}
+          alt=""
+          aria-hidden="true"
+          className="site-footer__bg"
+        />
+        <div className="site-footer__veil" aria-hidden="true" />
         <div className="site-footer__inner">
           <div>
-            <p className="footer-brand">Secret Santa · Holiday Edition</p>
+            <p className="footer-brand">
+              SECRET SANTA <span className="footer-brand__hi" lang="hi">· शुभ क्रिसमस</span>
+            </p>
             <p className="footer-note">
               All participants and assignments stay 100% in your browser &amp; URL hash fragments.
-              Zero accounts, zero trackers, merry Christmas!
+              Zero accounts, zero trackers — Merry Christmas!
             </p>
           </div>
           <div className="footer-stamp" aria-hidden="true">
@@ -1181,11 +1177,10 @@ export default function App() {
         onChangeExclusions={handleChangeExclusions}
       />
 
-      {/* In-Person Pop-Noir Reveal Dialog */}
       <dialog
         ref={revealDialogRef}
         id="reveal-dialog"
-        className="noir-dialog"
+        className="indigo-dialog"
         closedby="any"
         aria-label={
           activeReveal
@@ -1198,13 +1193,13 @@ export default function App() {
       >
         <button
           type="button"
-          className="noir-dialog__close"
+          className="indigo-dialog__close"
           aria-label="Close reveal card"
           onClick={() => {
             if (revealDialogRef.current) void closeDialogSmoothly(revealDialogRef.current);
           }}
         >
-          <X size={20} strokeWidth={3} aria-hidden="true" />
+          <X size={20} strokeWidth={2.6} aria-hidden="true" />
         </button>
         {activeReveal ? (
           <RevealStage
@@ -1218,7 +1213,6 @@ export default function App() {
         ) : null}
       </dialog>
 
-      {/* Confirm Re-Draw Dialog */}
       <dialog
         ref={redrawDialogRef}
         id="redraw-dialog"
@@ -1230,7 +1224,7 @@ export default function App() {
           <div>
             <span className="eyebrow-tag eyebrow-tag--crimson">CONFIRM SHUFFLE</span>
             <h2 id="redraw-title" className="pop-dialog__title">
-              Re-Draw Assignments?
+              RE-DRAW ASSIGNMENTS?
             </h2>
           </div>
         </div>
@@ -1241,13 +1235,13 @@ export default function App() {
         <div className="redraw-actions">
           <button
             type="button"
-            className="btn btn--paper"
+            className="btn btn--snow-solid"
             autoFocus
             onClick={() => {
               if (redrawDialogRef.current) void closeDialogSmoothly(redrawDialogRef.current);
             }}
           >
-            <RotateCcw size={16} strokeWidth={2.5} aria-hidden="true" />
+            <RotateCcw size={16} strokeWidth={2.2} aria-hidden="true" />
             Keep Current Draw
           </button>
           <button
@@ -1258,7 +1252,7 @@ export default function App() {
               void runDraw();
             }}
           >
-            <RefreshCw size={16} strokeWidth={2.5} aria-hidden="true" />
+            <RefreshCw size={16} strokeWidth={2.2} aria-hidden="true" />
             Shuffle Fresh Pairs
           </button>
         </div>

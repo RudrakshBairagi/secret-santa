@@ -1,6 +1,6 @@
 import type { Participant, SecretSantaState } from '../types';
 
-const STORAGE_KEY = 'secret-santa-issue-25-state-v1';
+const STORAGE_KEY = 'secret-santa-desi-christmas-v2';
 
 export function makeId(prefix = 'elf'): string {
   if (typeof crypto.randomUUID === 'function') {
@@ -12,24 +12,24 @@ export function makeId(prefix = 'elf'): string {
 export function createSampleParticipants(): Participant[] {
   return [
     {
-      id: 'elf-aoi',
-      name: 'Aoi',
-      wishlist: 'City-pop vinyl, matcha kit, or cozy wool socks',
+      id: 'elf-ananya',
+      name: 'Ananya',
+      wishlist: 'Assam masala chai tin, ceramic mug, cozy knit socks',
     },
     {
-      id: 'elf-kenji',
-      name: 'Kenji',
-      wishlist: 'Pour-over coffee beans, fountain pen ink, dark chocolate',
+      id: 'elf-rohan',
+      name: 'Rohan',
+      wishlist: 'Filter coffee beans, fountain pen ink, dark jaggery chocolate',
     },
     {
-      id: 'elf-maya',
-      name: 'Maya',
-      wishlist: 'Film camera roll (35mm), strawberry jam, cute desk lamp',
+      id: 'elf-meera',
+      name: 'Meera',
+      wishlist: 'Cardamom scented candle, block-print tote bag, polaroid film',
     },
     {
-      id: 'elf-taro',
-      name: 'Taro',
-      wishlist: 'Retro graphic tee, spice rub set, scented cedar candle',
+      id: 'elf-kabir',
+      name: 'Kabir',
+      wishlist: 'Plum cake box, warm wool muffler, indie vinyl record',
     },
   ];
 }
@@ -39,13 +39,13 @@ export function createDemoCrewSix(): Participant[] {
     ...createSampleParticipants(),
     {
       id: makeId('elf'),
-      name: 'Hana',
-      wishlist: 'Handmade mug, herbal tea sampler, sketchbook',
+      name: 'Diya',
+      wishlist: 'Brass fairy-light jar, herbal tea sampler, sketchbook',
     },
     {
       id: makeId('elf'),
-      name: 'Ren',
-      wishlist: 'Bluetooth mini speaker, ramen chili crisp, knit beanie',
+      name: 'Dev',
+      wishlist: 'Portable speaker, chilli garlic oil, cozy winter beanie',
     },
   ];
 }
@@ -53,11 +53,11 @@ export function createDemoCrewSix(): Participant[] {
 export function createDefaultState(): SecretSantaState {
   return {
     event: {
-      name: 'Holiday Crew Gift Swap',
-      budget: '25',
-      currency: '$',
+      name: 'Holiday Crew Secret Santa',
+      budget: '500',
+      currency: '₹',
       exchangeDate: '2026-12-25',
-      organizerNote: 'Wrap it bright, keep it secret, and sign your card with a clue!',
+      organizerNote: 'Wrap it bright, keep it secret, and bring plum cake & cheer!',
       pinProtect: false,
     },
     participants: createSampleParticipants(),

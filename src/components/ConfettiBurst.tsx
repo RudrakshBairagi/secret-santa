@@ -17,7 +17,7 @@ interface Piece {
   life: number;
 }
 
-const PALETTE = ['#F4CA64', '#FFFFFF', '#F7DCE4', '#E6EEF8', '#FFDFA0', '#D9E8DE'];
+const PALETTE = ['#F4A922', '#FBF5E9', '#C41624', '#F2CBD5', '#2188D6', '#1E5B43'];
 
 export function ConfettiBurst({ triggerKey }: ConfettiBurstProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -41,17 +41,17 @@ export function ConfettiBurst({ triggerKey }: ConfettiBurstProps) {
     const originX = width * 0.5;
     const originY = height * 0.42;
 
-    const pieces: Piece[] = Array.from({ length: 54 }, (_, i) => {
-      const angle = (Math.PI * 2 * i) / 54 + (Math.random() - 0.5) * 0.25;
-      const speed = 3.2 + Math.random() * 7.8;
+    const pieces: Piece[] = Array.from({ length: 58 }, (_, i) => {
+      const angle = (Math.PI * 2 * i) / 58 + (Math.random() - 0.5) * 0.25;
+      const speed = 3.2 + Math.random() * 8.0;
       return {
         x: originX,
         y: originY,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 3.4,
+        vy: Math.sin(angle) * speed - 3.6,
         size: 5 + Math.random() * 5.5,
         rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.18,
+        vrot: (Math.random() - 0.5) * 0.2,
         color: PALETTE[i % PALETTE.length],
         shape: i % 3 === 0 ? 'star' : 'ribbon',
         life: 1,
@@ -65,10 +65,10 @@ export function ConfettiBurst({ triggerKey }: ConfettiBurstProps) {
       for (const p of pieces) {
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.2;
+        p.vy += 0.21;
         p.vx *= 0.985;
         p.rot += p.vrot;
-        p.life -= 0.015;
+        p.life -= 0.014;
         if (p.life <= 0) continue;
         alive++;
 
